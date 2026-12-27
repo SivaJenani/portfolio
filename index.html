@@ -163,13 +163,13 @@
      finished. Wordmark .52s, portrait .52 to 1.10, copy from 1.10 with a small
      line stagger, socials from 1.60, chevron last. Whole thing just over 2s. */
   @keyframes copy-in{from{transform:translateX(38vw)}to{transform:translateX(0)}}
-  @keyframes copy-in-right{from{transform:translateX(46px)}to{transform:translateX(0)}}
+  @keyframes social-in{from{transform:translate(-26px,-18px)}to{transform:translate(0,0)}}
   @keyframes chevron-in{from{transform:translateY(14px)}to{transform:translateY(0)}}
   html.motion .eyebrow{animation:copy-in .42s cubic-bezier(.18,.86,.22,1) 1.1s both}
   html.motion .hero-title{animation:copy-in .42s cubic-bezier(.18,.86,.22,1) 1.145s both}
   html.motion .hero-sub{animation:copy-in .42s cubic-bezier(.18,.86,.22,1) 1.19s both}
   html.motion .btn-hero{animation:copy-in .42s cubic-bezier(.18,.86,.22,1) 1.235s both}
-  html.motion .hero-socials a{animation:copy-in-right .3s cubic-bezier(.18,.86,.22,1) 1.6s both}
+  html.motion .hero-socials{animation:social-in .32s cubic-bezier(.18,.86,.22,1) 1.62s both}
   html.motion .scroll-down{animation:chevron-in .2s cubic-bezier(.18,.86,.22,1) 1.85s both}
   .portrait-img{
     height:100%;
@@ -242,7 +242,13 @@
     align-items:flex-end;
     gap:2.2rem;
   }
+  /* She wants the socials pinned to the top-left corner of the hero, above the
+     wordmark and clear of the phone safe area. Same look, new home. */
   .hero-socials{
+    position:absolute;
+    top:calc(clamp(1rem,1.7vw,1.8rem) + env(safe-area-inset-top,0px));
+    left:4.1vw;
+    z-index:4;
     display:flex;
     align-items:center;
     gap:1.15rem;
@@ -694,7 +700,7 @@
        keeps its desktop proportion to the width instead of the height. */
     .hero{min-height:100vh;min-height:100svh;gap:0;padding-bottom:clamp(1rem,3vh,2rem)}
     .hero-stage{position:absolute;inset:0;height:auto;margin-top:0}
-    .wordmark-wrap{left:2%;right:2%;top:6vw;height:47vw}
+    .wordmark-wrap{left:2%;right:2%;top:12vw;height:47vw}
     .portrait-wrap{left:50%;top:auto;bottom:31%;height:auto;width:min(88%,52vh);transform:translateX(-50%)}
     .portrait-img{width:100%;height:auto}
     .hero-bottom{padding-top:0;margin-top:auto;flex-direction:column;align-items:flex-start;gap:1.75rem}
@@ -746,6 +752,11 @@
       </div>
     </div>
 
+    <div class="hero-socials">
+          <a href="https://github.com/SivaJenani" target="_blank" rel="noopener">GitHub</a>
+          <span class="sep" aria-hidden="true"></span>
+          <a href="https://linkedin.com/in/siva-jenani-s-aa665b2bb" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
     <div class="hero-bottom">
       <div class="hero-copy">
         <p class="eyebrow">Siva Jenani</p>
@@ -757,11 +768,7 @@
         </a>
       </div>
       <div class="hero-aside">
-        <div class="hero-socials">
-          <a href="https://github.com/SivaJenani" target="_blank" rel="noopener">GitHub</a>
-          <span class="sep" aria-hidden="true"></span>
-          <a href="https://linkedin.com/in/siva-jenani-s-aa665b2bb" target="_blank" rel="noopener">LinkedIn</a>
-        </div>
+
         <a class="scroll-down" href="#work" aria-label="Scroll to selected work">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </a>
