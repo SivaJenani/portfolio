@@ -1191,7 +1191,7 @@
       var RAMP = '·.,:;-~=+*%#@';
       var PASSAGE = 'SIVA JENANI   DEVELOPER & DESIGNER   BUILDING THOUGHTFUL DIGITAL EXPERIENCES   ';
 
-      var TEXT_OPACITY = 0.18, FOCUS = 0.32, DAMPING = 0.045, VISCOSITY = 0.4;
+      var TEXT_OPACITY = 0.18, FOCUS = 0.32, DAMPING = 0.085, VISCOSITY = 0.5;
       var SENSITIVITY = 2.2, SLOPE_GAIN = 1.0, REFRACTION = 4.0, SCRAMBLE = 1.0;
       var SCRAMBLE_MS = 90, DITHER = 0.5, VIGNETTE = 0.6;
       var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.85, DRAG_RADIUS = 30;
@@ -1350,7 +1350,7 @@
           scrTick = now;
           for (var k = 0; k < scr.length; k++) {
             var hk = Math.abs(u[k]);
-            if (hk > 0.012) {
+            if (hk > 0.03) {
               var q = hk * SENSITIVITY + (Math.random() - 0.5) * DITHER * 0.9;
               var ri = Math.round(4 + q * 12 + Math.random() * 2);
               scr[k] = ri < 0 ? 0 : (ri > RAMP.length - 1 ? RAMP.length - 1 : ri);
@@ -1371,7 +1371,7 @@
             if (a > 0.95) a = 0.95;
             a *= vignetteAt(x, y);
             if (a < 0.015) continue;
-            var disturbed = Math.abs(h) > 0.02 || Math.abs(slope) > 0.05;
+            var disturbed = Math.abs(h) > 0.045 || Math.abs(slope) > 0.09;
             var gi, ch2;
             if (disturbed && SCRAMBLE > 0) {
               gi = 2;
