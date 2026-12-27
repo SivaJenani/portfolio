@@ -28,6 +28,7 @@
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .ticker-track{animation:none}
+    .hero-down svg{animation:none}
   }
   body{
     margin:0;
@@ -200,7 +201,11 @@
     border:1px solid var(--line);
     transition:border-color .3s ease;
   }
-  .hero-down svg{width:14px;height:14px;stroke:var(--paper);fill:none;stroke-width:1.6;transition:transform .3s ease}
+  .hero-down svg{width:14px;height:14px;stroke:var(--paper);fill:none;stroke-width:1.6;transition:transform .3s ease;animation:chevBounce 2.6s ease-in-out 1.4s infinite}
+  @keyframes chevBounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(4px)}
+  }
   .hero-down:hover{border-color:var(--red)}
   .hero-down:hover svg{transform:translateY(2px)}
 
@@ -1062,6 +1067,48 @@
       });
     }
 
+    /* Hero entrance: the wordmark settles in, the portrait rises, then the text
+       staggers. Every element is already visible in CSS, so if this never runs
+       the hero simply appears fully formed. */
+    var heroEl = document.querySelector('.hero');
+    if (!reduce && heroEl && Element.prototype.animate) {
+      var ease = 'cubic-bezier(.2,.7,.2,1)';
+      var pending = [];
+      var runOnce = function (el, frames, opts) {
+        if (!el) return;
+        var anim = el.animate(frames, opts);
+        pending.push(anim);
+        anim.finished.then(function () { anim.cancel(); }).catch(function () {});
+      };
+      /* Safety net: if the animation timeline stalls (a throttled or background
+         tab), drop every hero animation after a couple of seconds so the hero is
+         never left invisible. */
+      setTimeout(function () {
+        pending.forEach(function (anim) { if (anim.playState !== 'finished') anim.cancel(); });
+      }, 2600);
+      var narrow = window.matchMedia('(max-width:860px)').matches;
+      runOnce(heroEl.querySelector('.hero-mark'), [
+        { opacity: 0, transform: 'translateX(-50%) scale(1.06)' },
+        { opacity: 1, transform: 'translateX(-50%) scale(1)' }
+      ], { duration: 900, easing: ease, fill: 'both' });
+      runOnce(heroEl.querySelector('.hero-portrait'), [
+        { opacity: 0, transform: narrow ? 'translateY(26px)' : 'translateX(-46%) translateY(26px)' },
+        { opacity: 1, transform: narrow ? 'translateY(0)' : 'translateX(-46%) translateY(0)' }
+      ], { duration: 900, delay: 110, easing: ease, fill: 'both' });
+      [
+        ['.hero-left .micro', 0],
+        ['.hero-left h1', 90],
+        ['.hero-sub', 190],
+        ['.hero-left .btn', 280],
+        ['.hero-links', 380]
+      ].forEach(function (pair) {
+        runOnce(heroEl.querySelector(pair[0]), [
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 700, delay: 120 + pair[1], easing: ease, fill: 'both' });
+      });
+    }
+
     /* Light parallax on the portrait: it drifts a few pixels against the scroll
        while the hero is on screen. Pure decoration, skipped for reduced motion,
        and the page never depends on it. */
@@ -1103,8 +1150,13 @@
         target = hot ? 1.5 : 1;
       }, { passive: true });
       (function frame() {
-        rx += (px - rx) * 0.18;
-        ry += (py - ry) * 0.18;
+        var lag = 0.18;
+        if (heroEl) {
+          var hb = heroEl.getBoundingClientRect();
+          if (py > hb.top && py < hb.bottom) lag = 0.1;
+        }
+        rx += (px - rx) * lag;
+        ry += (py - ry) * lag;
         scale += (target - scale) * 0.14;
         dot.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) translate(-50%,-50%)';
         ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-50%) scale(' + scale.toFixed(3) + ')';
