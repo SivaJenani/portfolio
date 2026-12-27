@@ -104,9 +104,11 @@
     position:absolute;
     inset:auto 0 0;
     height:18%;
+    z-index:5;
     background:linear-gradient(to bottom,transparent,#060606 96%);
     pointer-events:none;
   }
+  .hero-field-top{z-index:2}
   .wordmark-wrap{
     position:absolute;
     left:15.8%;
@@ -148,7 +150,7 @@
     transform:translateX(-50%);
     display:flex;
     align-items:flex-end;
-    z-index:2;
+    z-index:3;
   }
   .pt-enter{
     height:100%;
@@ -187,7 +189,7 @@
   }
   .hero-bottom{
     position:relative;
-    z-index:3;
+    z-index:4;
     display:flex;
     justify-content:space-between;
     align-items:flex-end;
@@ -736,6 +738,7 @@
           </svg>
         </div>
       </div>
+      <canvas class="hero-field hero-field-top" id="hero-field-top" aria-hidden="true"></canvas>
       <div class="portrait-wrap">
         <div class="pt-enter">
           <img class="portrait-img" src="portrait.webp" alt="Portrait illustration of Siva Jenani" width="900" height="1068">
@@ -1179,6 +1182,8 @@
       var cv = document.getElementById('hero-field');
       if (!cv || !cv.getContext) return;
       var ctx = cv.getContext('2d');
+      var cvTop = document.getElementById('hero-field-top');
+      var ctxTop = cvTop && cvTop.getContext ? cvTop.getContext('2d') : null;
       var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var hoverCapable = !window.matchMedia || window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 
@@ -1260,6 +1265,11 @@
         cv.width = Math.round(W * dpr);
         cv.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (ctxTop) {
+          cvTop.width = cv.width;
+          cvTop.height = cv.height;
+          ctxTop.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
         ctx.textBaseline = 'middle';
         var m = ctx.measureText ? ctx : ctx;
         ctx.font = mono;
@@ -1333,6 +1343,7 @@
       function render() {
         ctx.clearRect(0, 0, W, H);
         if (base) ctx.drawImage(base, 0, 0, W, H);
+        if (ctxTop) ctxTop.clearRect(0, 0, W, H);
         var now = (window.performance && performance.now) ? performance.now() : Date.now();
         var reshuffle = now - scrTick > SCRAMBLE_MS;
         if (reshuffle) {
@@ -1371,17 +1382,28 @@
             }
             var ci = 0;
             if (h > 0.10) ci = 1; else if (h < -0.10) ci = 2;
-            ctx.globalAlpha = a;
+            /* Disturbed cells are punched out of the lower layer and drawn on
+               the layer above the wordmark, so the ripple shows over the
+               letters as well as in the dark gaps, while the portrait and the
+               copy stay clean above it. */
             ctx.clearRect(x * cw, y * chh, cw + 0.5, chh + 0.5);
-            ctx.drawImage(sprite(ch2, ci), x * cw, y * chh, cw, chh);
+            if (ctxTop) {
+              ctxTop.globalAlpha = a;
+              ctxTop.drawImage(sprite(ch2, ci), x * cw, y * chh, cw, chh);
+            } else {
+              ctx.globalAlpha = a;
+              ctx.drawImage(sprite(ch2, ci), x * cw, y * chh, cw, chh);
+            }
           }
         }
         ctx.globalAlpha = 1;
+        if (ctxTop) ctxTop.globalAlpha = 1;
       }
 
       function drawStill() {
         ctx.clearRect(0, 0, W, H);
         if (base) ctx.drawImage(base, 0, 0, W, H);
+        if (ctxTop) ctxTop.clearRect(0, 0, W, H);
       }
 
       function loop(t) {
