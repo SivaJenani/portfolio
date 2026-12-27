@@ -1165,10 +1165,10 @@
     /* Her parallax: the wordmark drifts at .25 of the scroll and the portrait at
        .1, desktop only. Pure decoration, skipped for reduced motion and on
        narrow screens, and the hero is complete without it. */
-    var hero = document.querySelector('.hero');
+    var heroEl = document.querySelector('.hero');
     var wm = document.querySelector('.wordmark-svg');
     var pt = document.querySelector('.portrait-img');
-    if (!reduce && hero && wm && pt) {
+    if (!reduce && heroEl && wm && pt) {
       var wide = window.matchMedia('(min-width:861px)');
       var ticking = false;
       var drift = function () {
