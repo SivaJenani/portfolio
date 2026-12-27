@@ -520,6 +520,37 @@
   .btn:hover,.btn:focus-visible{transform:translateY(-2px)}
   .btn:hover svg,.btn:focus-visible svg{transform:translate(3px,-3px)}
 
+  /* ---------- cursor ---------- */
+  .cursor-dot,.cursor-ring{
+    position:fixed;
+    top:0;left:0;
+    box-sizing:border-box;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:300;
+    display:none;
+    will-change:transform;
+  }
+  .cursor-dot{
+    width:6px;height:6px;
+    background:var(--red);
+  }
+  .cursor-ring{
+    width:26px;height:26px;
+    border:1px solid rgba(229,23,42,.6);
+  }
+  html.has-cursor .cursor-dot,
+  html.has-cursor .cursor-ring{display:block}
+  html.has-cursor,
+  html.has-cursor a,
+  html.has-cursor button,
+  html.has-cursor .project,
+  html.has-cursor .tool,
+  html.has-cursor .step{cursor:none}
+  html.has-cursor input,
+  html.has-cursor textarea,
+  html.has-cursor select{cursor:auto}
+
   .cform{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -981,6 +1012,9 @@
   </div>
 </footer>
 
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
 <script>
   /* Content is visible by default. This only adds a short fade/rise as each block
      comes into view, and only when the browser supports it and the visitor has not
@@ -1021,6 +1055,34 @@
           + '?subject=' + encodeURIComponent(subject)
           + '&body=' + encodeURIComponent(body);
       });
+    }
+
+    /* Custom cursor: a small red dot on the pointer and a thin ring that trails
+       it and scales up a little over links, buttons and project rows. Only on
+       devices with a fine pointer, never with reduced motion, and it never
+       blocks a click. If this script does not run, the native cursor stays. */
+    var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    var dot = document.querySelector('.cursor-dot');
+    var ring = document.querySelector('.cursor-ring');
+    if (!reduce && fine && dot && ring) {
+      document.documentElement.classList.add('has-cursor');
+      var px = window.innerWidth / 2, py = window.innerHeight / 2;
+      var rx = px, ry = py, scale = 1, target = 1;
+      window.addEventListener('mousemove', function (e) {
+        px = e.clientX; py = e.clientY;
+        var hot = e.target && e.target.closest
+          ? e.target.closest('a, button, .project, .tool, .step')
+          : null;
+        target = hot ? 1.5 : 1;
+      }, { passive: true });
+      (function frame() {
+        rx += (px - rx) * 0.18;
+        ry += (py - ry) * 0.18;
+        scale += (target - scale) * 0.14;
+        dot.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) translate(-50%,-50%)';
+        ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0) translate(-50%,-50%) scale(' + scale.toFixed(3) + ')';
+        window.requestAnimationFrame(frame);
+      })();
     }
   })();
 </script>
