@@ -158,6 +158,13 @@
     align-items:flex-end;
   }
   html.motion .wm-enter{animation:wordmark-enter 1s cubic-bezier(.18,.86,.22,1) both}
+  /* Stage two: once the wordmark and the portrait have landed and lined up at
+     the centre, the two of them move right as one movement and settle on the
+     right side, leaving the left clear for the copy block. */
+  @keyframes push-right{from{transform:translateX(0)}to{transform:translateX(6.5vw)}}
+  @keyframes portrait-push{from{left:54%}to{left:calc(54% + 6.5vw)}}
+  html.motion .wordmark-wrap{animation:push-right .85s cubic-bezier(.18,.86,.22,1) 2.15s both}
+  html.motion .portrait-wrap{animation:portrait-push .85s cubic-bezier(.18,.86,.22,1) 2.15s both}
   html.motion .pt-enter{animation:portrait-enter 1.05s cubic-bezier(.18,.86,.22,1) 1s both}
   /* Strict sequence, no overlap: each stage starts when the one before it has
      finished. Wordmark .52s, portrait .52 to 1.10, copy from 1.10 with a small
@@ -166,12 +173,12 @@
   @keyframes copy-in{from{transform:translateX(calc(-100% - 5vw))}to{transform:translateX(0)}}
   @keyframes social-in{from{transform:translateX(-40vw)}to{transform:translateX(0)}}
   @keyframes chevron-in{from{transform:translateY(14px)}to{transform:translateY(0)}}
-  html.motion .eyebrow{animation:copy-in .85s cubic-bezier(.18,.86,.22,1) 2.05s both}
-  html.motion .hero-title{animation:copy-in .85s cubic-bezier(.18,.86,.22,1) 2.11s both}
-  html.motion .hero-sub{animation:copy-in .85s cubic-bezier(.18,.86,.22,1) 2.17s both}
-  html.motion .btn-hero{animation:copy-in .85s cubic-bezier(.18,.86,.22,1) 2.23s both}
-  html.motion .hero-socials{animation:social-in .4s cubic-bezier(.18,.86,.22,1) 3.08s both}
-  html.motion .scroll-down{animation:chevron-in .22s cubic-bezier(.18,.86,.22,1) 3.5s both}
+  html.motion .eyebrow{animation:copy-in 1s cubic-bezier(.18,.86,.22,1) 3.05s both}
+  html.motion .hero-title{animation:copy-in 1s cubic-bezier(.18,.86,.22,1) 3.11s both}
+  html.motion .hero-sub{animation:copy-in 1s cubic-bezier(.18,.86,.22,1) 3.17s both}
+  html.motion .btn-hero{animation:copy-in 1s cubic-bezier(.18,.86,.22,1) 3.23s both}
+  html.motion .hero-socials{animation:social-in .4s cubic-bezier(.18,.86,.22,1) 4.35s both}
+  html.motion .scroll-down{animation:chevron-in .22s cubic-bezier(.18,.86,.22,1) 4.75s both}
   .portrait-img{
     height:100%;
     width:auto;
@@ -192,13 +199,16 @@
     position:relative;
     z-index:4;
     display:flex;
-    justify-content:space-between;
+    justify-content:flex-start;
     align-items:flex-end;
     gap:2rem;
     padding-top:14rem;
     margin-top:auto;
   }
-  .hero-copy{max-width:26rem}
+  /* She wants the copy block to settle on the right side of the hero, after the
+     wordmark and the portrait have moved: right-aligned to the hero's own right
+     padding, clear of the portrait. */
+  .hero-copy{max-width:26rem;margin-left:0;text-align:left;padding-bottom:2.5rem}
   .eyebrow{
     margin:0 0 .75rem;
     font-size:clamp(.68rem,.78vw,.82rem);
@@ -237,12 +247,6 @@
   .btn-hero:hover,.btn-hero:focus-visible{background:#C41624;transform:translateY(-1px)}
   .btn-hero svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;transition:transform .2s}
   .btn-hero:hover svg{transform:translateX(3px)}
-  .hero-aside{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-end;
-    gap:2.2rem;
-  }
   /* She wants the socials pinned to the top-left corner of the hero, above the
      wordmark and clear of the phone safe area. Same look, new home. */
   .hero-socials{
@@ -262,6 +266,10 @@
   /* Equal space either side of the divider, centred on the labels. */
   .hero-socials .sep{width:1px;height:13px;flex:none;align-self:center;margin:0 .9rem;background:#960E1B}
   .scroll-down{
+    position:absolute;
+    right:4.1vw;
+    bottom:clamp(.9rem,2.6vh,1.5rem);
+    z-index:5;
     width:32px;height:32px;
     display:grid;place-items:center;
     color:rgba(245,242,237,.72);
@@ -712,7 +720,10 @@
     @keyframes portrait-enter-m{from{transform:translateY(calc(100% + 42vh))}to{transform:translateY(0)}}
     html.motion .pt-enter{animation:portrait-enter-m 1.05s cubic-bezier(.18,.86,.22,1) 1s both}
     .hero-bottom{padding-top:0;margin-top:auto;flex-direction:column;align-items:flex-start;gap:1.75rem}
-    .hero-aside{width:100%;flex-direction:row;justify-content:space-between;align-items:center}
+    @keyframes push-right-m{from{transform:translateX(0)}to{transform:translateX(3.5vw)}}
+    @keyframes portrait-push-m{from{left:50%}to{left:calc(50% + 3.5vw)}}
+    html.motion .wordmark-wrap{animation:push-right-m .85s cubic-bezier(.18,.86,.22,1) 2.15s both}
+    html.motion .portrait-wrap{animation:portrait-push-m .85s cubic-bezier(.18,.86,.22,1) 2.15s both}
   }
   @media (max-width:560px){
     .strip{gap:6px 18px}
@@ -775,13 +786,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
         </a>
       </div>
-      <div class="hero-aside">
-
-        <a class="scroll-down" href="#work" aria-label="Scroll to selected work">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </a>
-      </div>
     </div>
+    <a class="scroll-down" href="#work" aria-label="Scroll to selected work">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
   </section>
 
   <!-- ============ WORK ============ -->
@@ -1153,7 +1161,7 @@
        class so the hero sits in its finished, fully visible state. */
     setTimeout(function () {
       document.documentElement.classList.remove('motion');
-    }, 4600);
+    }, 5900);
 
     /* Her parallax: the wordmark drifts at .25 of the scroll and the portrait at
        .1, desktop only. Pure decoration, skipped for reduced motion and on
