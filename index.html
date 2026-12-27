@@ -87,6 +87,15 @@
     color:#F5F2ED;
   }
   .hero-stage{position:absolute;inset:0;min-height:0}
+  .hero-field{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    display:block;
+    pointer-events:none;
+  }
   .hero-stage::after{
     content:"";
     position:absolute;
@@ -688,6 +697,7 @@
   <!-- ============ HERO ============ -->
   <section class="hero" id="home" aria-label="Introduction">
     <div class="hero-stage">
+      <canvas class="hero-field" id="hero-field" aria-hidden="true"></canvas>
       <div class="wordmark-wrap">
         <div class="wm-enter">
           <svg class="wordmark-svg" viewBox="0 -1 600 87" preserveAspectRatio="none" role="img" aria-label="Jenani">
@@ -1131,6 +1141,292 @@
       window.addEventListener('resize', drift);
       drift();
     }
+
+
+    /* Hero field: an ASCII ripple surface behind the wordmark and the portrait,
+       rebuilt in plain canvas from the React Bits Pro "ASCII Ripple" behaviour:
+       a water simulation under a grid of monospace glyphs, refracting the text
+       where the surface slopes. Cheap on purpose: about 30 frames a second, DPR
+       capped at 2, paused when the tab is hidden or the hero is off screen, and
+       a single static frame when the visitor asks for reduced motion. The hero
+       is complete without it: the canvas is decoration and never carries content. */
+    (function () {
+      var cv = document.getElementById('hero-field');
+      if (!cv || !cv.getContext) return;
+      var ctx = cv.getContext('2d');
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var hoverCapable = !window.matchMedia || window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+      var INK = '#f62700', CREST = '#ff1a00', TROUGH = '#ff564d';
+      var RAMP = '·.,:;-~=+*%#@';
+      var PASSAGE = 'SIVA JENANI   DEVELOPER & DESIGNER   ';
+
+      var TEXT_OPACITY = 0.18, FOCUS = 0.32, DAMPING = 0.045, VISCOSITY = 0.4;
+      var SENSITIVITY = 2.2, SLOPE_GAIN = 1.0, REFRACTION = 4.0, SCRAMBLE = 1.0;
+      var SCRAMBLE_MS = 90, DITHER = 0.5, VIGNETTE = 0.6;
+      var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.3, DRAG_RADIUS = 16;
+
+      var FONT_PX = 16, LINE_H = 1.2;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var W = 0, H = 0, cols = 0, rows = 0, cw = 10, chh = 19;
+      var u, uPrev, uNext, scr;
+      var base = null;
+      var sprites = {};
+      var ptr = { x: -9999, y: -9999, inside: false };
+      var raf = null, last = 0, visible = true, scrTick = 0, ambient = null;
+      var mono = '400 ' + FONT_PX + 'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+
+      function idx(x, y) { return y * cols + x; }
+
+      function sprite(ch, colorIndex) {
+        var key = ch + colorIndex;
+        var s = sprites[key];
+        if (s) return s;
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(cw * dpr));
+        c.height = Math.max(1, Math.round(chh * dpr));
+        var g = c.getContext('2d');
+        g.scale(dpr, dpr);
+        g.font = mono;
+        g.textBaseline = 'middle';
+        g.fillStyle = colorIndex === 1 ? CREST : (colorIndex === 2 ? TROUGH : INK);
+        g.fillText(ch, 0, chh * 0.5);
+        sprites[key] = c;
+        return c;
+      }
+
+      function vignetteAt(x, y) {
+        var nx = cols > 1 ? (x / (cols - 1)) * 2 - 1 : 0;
+        var ny = rows > 1 ? (y / (rows - 1)) * 2 - 1 : 0;
+        var edge = 1 - Math.max(Math.abs(nx), Math.abs(ny));
+        var t = Math.min(1, edge / VIGNETTE);
+        return t * t * (3 - 2 * t);
+      }
+
+      function glyphAt(x, y, slope) {
+        var off = Math.round(slope * REFRACTION);
+        var p = (x + off) + y * 5;
+        p = p % PASSAGE.length;
+        if (p < 0) p += PASSAGE.length;
+        return PASSAGE.charAt(p);
+      }
+
+      function buildBase() {
+        base = document.createElement('canvas');
+        base.width = Math.max(1, Math.round(W * dpr));
+        base.height = Math.max(1, Math.round(H * dpr));
+        var g = base.getContext('2d');
+        g.scale(dpr, dpr);
+        g.textBaseline = 'middle';
+        for (var y = 0; y < rows; y++) {
+          for (var x = 0; x < cols; x++) {
+            var a = TEXT_OPACITY * vignetteAt(x, y);
+            if (a < 0.012) continue;
+            g.globalAlpha = a;
+            g.drawImage(sprite(glyphAt(x, y, 0), 0), x * cw, y * chh, cw, chh);
+          }
+        }
+      }
+
+      function build() {
+        var r = cv.getBoundingClientRect();
+        W = Math.max(1, Math.round(r.width));
+        H = Math.max(1, Math.round(r.height));
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.textBaseline = 'middle';
+        var m = ctx.measureText ? ctx : ctx;
+        ctx.font = mono;
+        var adv = 9.6;
+        try { adv = ctx.measureText('MMMMMMMMMM').width / 10 || 9.6; } catch (e) {}
+        cw = Math.max(6, Math.round(adv * 10) / 10);
+        chh = Math.round(FONT_PX * LINE_H);
+        cols = Math.ceil(W / cw) + 2;
+        rows = Math.ceil(H / chh) + 2;
+        u = new Float32Array(cols * rows);
+        uPrev = new Float32Array(cols * rows);
+        uNext = new Float32Array(cols * rows);
+        scr = new Uint8Array(cols * rows);
+        sprites = {};
+        buildBase();
+        seed();
+      }
+
+      function drop(px, py, strength, radius) {
+        if (!u) return;
+        var cx = px / cw, cy = py / chh, r = Math.max(1, radius / cw);
+        var x0 = Math.max(1, Math.floor(cx - r)), x1 = Math.min(cols - 2, Math.ceil(cx + r));
+        var y0 = Math.max(1, Math.floor(cy - r)), y1 = Math.min(rows - 2, Math.ceil(cy + r));
+        for (var y = y0; y <= y1; y++) {
+          for (var x = x0; x <= x1; x++) {
+            var d = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / r;
+            if (d >= 1) continue;
+            var f = 1 - d;
+            u[idx(x, y)] += strength * 0.32 * f * f;
+          }
+        }
+      }
+
+      function seed() {
+        if (!u) return;
+        drop(W * 0.30, H * 0.46, DROP_STRENGTH, DROP_RADIUS * 2.6);
+        drop(W * 0.66, H * 0.30, DROP_STRENGTH, DROP_RADIUS * 2.2);
+        drop(W * 0.52, H * 0.76, DROP_STRENGTH, DROP_RADIUS * 2.4);
+        for (var i = 0; i < 26; i++) step();
+      }
+
+      function step() {
+        var c2 = 0.30, keep = 1 - DAMPING;
+        for (var y = 1; y < rows - 1; y++) {
+          var row = y * cols;
+          for (var x = 1; x < cols - 1; x++) {
+            var i = row + x;
+            var ui = u[i];
+            var lap = u[i - 1] + u[i + 1] + u[i - cols] + u[i + cols] - 4 * ui;
+            var v = (ui - uPrev[i]) * keep;
+            var nv = ui + v + c2 * lap;
+            var avg = (u[i - 1] + u[i + 1] + u[i - cols] + u[i + cols]) * 0.25;
+            uNext[i] = nv * (1 - VISCOSITY * 0.35) + avg * (VISCOSITY * 0.35);
+          }
+        }
+        for (var x2 = 0; x2 < cols; x2++) { uNext[x2] = 0; uNext[(rows - 1) * cols + x2] = 0; }
+        for (var y2 = 0; y2 < rows; y2++) { uNext[y2 * cols] = 0; uNext[y2 * cols + cols - 1] = 0; }
+        var t = uPrev; uPrev = u; u = uNext; uNext = t;
+      }
+
+      function focusAt(x, y) {
+        if (!ptr.inside) return 0;
+        var px = ptr.x / cw, py = ptr.y / chh;
+        var d = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+        var r = 90 / cw;
+        if (d >= r) return 0;
+        var f = 1 - d / r;
+        return FOCUS * f * f;
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+        if (base) ctx.drawImage(base, 0, 0, W, H);
+        var now = (window.performance && performance.now) ? performance.now() : Date.now();
+        var reshuffle = now - scrTick > SCRAMBLE_MS;
+        if (reshuffle) {
+          scrTick = now;
+          for (var k = 0; k < scr.length; k++) {
+            var hk = Math.abs(u[k]);
+            if (hk > 0.012) {
+              var q = hk * SENSITIVITY + (Math.random() - 0.5) * DITHER * 0.9;
+              var ri = Math.round(4 + q * 12 + Math.random() * 2);
+              scr[k] = ri < 0 ? 0 : (ri > RAMP.length - 1 ? RAMP.length - 1 : ri);
+            }
+          }
+        }
+        for (var y = 1; y < rows - 1; y++) {
+          for (var x = 1; x < cols - 1; x++) {
+            var i = y * cols + x;
+            var h = u[i];
+            var foc = focusAt(x, y);
+            if (Math.abs(h) < 0.012 && foc <= 0) continue;
+            var hx = u[i + 1] - u[i - 1];
+            var hy = u[i + cols] - u[i - cols];
+            var slope = hx + hy;
+            var a = TEXT_OPACITY + foc + h * SENSITIVITY * 0.42 + slope * SLOPE_GAIN * 0.24;
+            if (a < 0.02) continue;
+            if (a > 0.95) a = 0.95;
+            a *= vignetteAt(x, y);
+            if (a < 0.015) continue;
+            var disturbed = Math.abs(h) > 0.02 || Math.abs(slope) > 0.05;
+            var gi, ch2;
+            if (disturbed && SCRAMBLE > 0) {
+              gi = 2;
+              ch2 = RAMP.charAt(scr[i] || 0);
+            } else {
+              gi = 0;
+              ch2 = glyphAt(x, y, slope);
+            }
+            var ci = 0;
+            if (h > 0.10) ci = 1; else if (h < -0.10) ci = 2;
+            ctx.globalAlpha = a;
+            ctx.clearRect(x * cw, y * chh, cw + 0.5, chh + 0.5);
+            ctx.drawImage(sprite(ch2, ci), x * cw, y * chh, cw, chh);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawStill() {
+        ctx.clearRect(0, 0, W, H);
+        if (base) ctx.drawImage(base, 0, 0, W, H);
+      }
+
+      function loop(t) {
+        raf = window.requestAnimationFrame(loop);
+        if (!visible) return;
+        if (t - last < 33) return;
+        last = t;
+        step();
+        render();
+      }
+
+      function start() {
+        if (still || raf) return;
+        raf = window.requestAnimationFrame(loop);
+      }
+      function stop() {
+        if (raf) { window.cancelAnimationFrame(raf); raf = null; }
+      }
+
+      build();
+      if (still) drawStill(); else { render(); start(); }
+
+      if (!still) {
+        window.addEventListener('pointermove', function (e) {
+          var r = cv.getBoundingClientRect();
+          var x = e.clientX - r.left, y = e.clientY - r.top;
+          var inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height;
+          if (!inside) { ptr.inside = false; return; }
+          if (ptr.inside) {
+            var dx = x - ptr.x, dy = y - ptr.y;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d > 2) drop(x, y, DRAG_STRENGTH * Math.min(1, d / 14), DRAG_RADIUS);
+          }
+          ptr.x = x; ptr.y = y; ptr.inside = true;
+        }, { passive: true });
+
+        window.addEventListener('pointerdown', function (e) {
+          var r = cv.getBoundingClientRect();
+          var x = e.clientX - r.left, y = e.clientY - r.top;
+          if (x < 0 || y < 0 || x > r.width || y > r.height) return;
+          drop(x, y, DROP_STRENGTH, DROP_RADIUS);
+        }, { passive: true });
+
+        if (!hoverCapable) {
+          ambient = window.setInterval(function () {
+            if (!visible) return;
+            drop(W * (0.15 + Math.random() * 0.7), H * (0.2 + Math.random() * 0.6), DROP_STRENGTH * 0.8, DROP_RADIUS * 1.6);
+          }, 4600);
+        }
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stop(); else start();
+      });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting;
+          if (visible) start(); else stop();
+        }, { threshold: 0 }).observe(cv);
+      }
+      var rt = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(rt);
+        rt = setTimeout(function () {
+          stop();
+          build();
+          if (still) drawStill(); else { render(); start(); }
+        }, 180);
+      });
+    })();
 
     /* Custom cursor: a small red dot on the pointer and a thin ring that trails
        it and scales up a little over links, buttons and project rows. Only on
