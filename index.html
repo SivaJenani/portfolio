@@ -31,7 +31,9 @@
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .ticker-track{animation:none}
-    html.motion .wm-enter,html.motion .pt-enter{animation:none}
+    html.motion .wm-enter,html.motion .pt-enter,
+    html.motion .eyebrow,html.motion .hero-title,html.motion .hero-sub,
+    html.motion .btn-hero,html.motion .hero-socials a,html.motion .scroll-down{animation:none}
     .wordmark-svg,.portrait-img{transform:none}
   }
   body{
@@ -73,7 +75,8 @@
   /* ---------- hero (her reference file values) ---------- */
   .hero{
     position:relative;
-    min-height:clamp(560px,86svh,980px);
+    min-height:100vh;
+    min-height:100svh;
     display:flex;
     flex-direction:column;
     justify-content:space-between;
@@ -130,9 +133,12 @@
     transform:translateY(var(--wy,0px));
     will-change:transform;
   }
+  /* She asked for the wordmark to travel in from the left and settle exactly
+     where it sits: no fade, no scale, only a horizontal move, clipped by the
+     hero so it never adds a scrollbar. */
   @keyframes wordmark-enter{
-    from{opacity:0;transform:scale(.98)}
-    to{opacity:1;transform:scale(1)}
+    from{transform:translateX(-135%)}
+    to{transform:translateX(0)}
   }
   .portrait-wrap{
     position:absolute;
@@ -149,8 +155,20 @@
     display:flex;
     align-items:flex-end;
   }
-  html.motion .wm-enter{animation:wordmark-enter .9s cubic-bezier(.2,.7,.3,1) both}
-  html.motion .pt-enter{animation:portrait-enter 1s cubic-bezier(.2,.7,.3,1) .08s both}
+  html.motion .wm-enter{animation:wordmark-enter .52s cubic-bezier(.18,.86,.22,1) both}
+  html.motion .pt-enter{animation:portrait-enter .58s cubic-bezier(.18,.86,.22,1) .52s both}
+  /* Strict sequence, no overlap: each stage starts when the one before it has
+     finished. Wordmark .52s, portrait .52 to 1.10, copy from 1.10 with a small
+     line stagger, socials from 1.60, chevron last. Whole thing just over 2s. */
+  @keyframes copy-in{from{transform:translateX(46px)}to{transform:translateX(0)}}
+  @keyframes copy-in-right{from{transform:translateX(46px)}to{transform:translateX(0)}}
+  @keyframes chevron-in{from{transform:translateY(14px)}to{transform:translateY(0)}}
+  html.motion .eyebrow{animation:copy-in .36s cubic-bezier(.18,.86,.22,1) 1.1s both}
+  html.motion .hero-title{animation:copy-in .36s cubic-bezier(.18,.86,.22,1) 1.145s both}
+  html.motion .hero-sub{animation:copy-in .36s cubic-bezier(.18,.86,.22,1) 1.19s both}
+  html.motion .btn-hero{animation:copy-in .36s cubic-bezier(.18,.86,.22,1) 1.235s both}
+  html.motion .hero-socials a{animation:copy-in-right .24s cubic-bezier(.18,.86,.22,1) 1.6s both}
+  html.motion .scroll-down{animation:chevron-in .2s cubic-bezier(.18,.86,.22,1) 1.85s both}
   .portrait-img{
     height:100%;
     width:auto;
@@ -161,9 +179,11 @@
     -webkit-mask-image:linear-gradient(to bottom,#000 67%,rgba(0,0,0,.94) 75%,rgba(0,0,0,.56) 85%,rgba(0,0,0,.12) 93%,transparent 97%);
     mask-image:linear-gradient(to bottom,#000 67%,rgba(0,0,0,.94) 75%,rgba(0,0,0,.56) 85%,rgba(0,0,0,.12) 93%,transparent 97%);
   }
+  /* The portrait rises from below the hero edge into place, no fade, timed to
+     overlap the wordmark so the two read as one movement. */
   @keyframes portrait-enter{
-    from{opacity:0;transform:translateY(20px)}
-    to{opacity:1;transform:translateY(0)}
+    from{transform:translateY(100%)}
+    to{transform:translateY(0)}
   }
   .hero-bottom{
     position:relative;
@@ -666,11 +686,16 @@
     .project .desc{max-width:none}
     .process{grid-template-columns:repeat(2,minmax(0,1fr))}
     .step .n{margin-bottom:26px}
-    .hero{min-height:auto;gap:1.5rem;padding-bottom:2.5rem}
-    .hero-stage{position:relative;inset:auto;height:clamp(270px,58vw,430px);margin-top:.75rem}
-    .wordmark-wrap{left:2%;right:2%;top:8%;height:68%}
-    .portrait-wrap{left:50%;top:0;height:100%}
-    .hero-bottom{padding-top:0;margin-top:0;flex-direction:column;align-items:flex-start;gap:1.75rem}
+    /* Phone and tablet: the same composition as the desktop hero, scaled to
+       fill the whole first screen. The stage stays behind everything, the
+       portrait is sized by width and sits above the copy, and the wordmark
+       keeps its desktop proportion to the width instead of the height. */
+    .hero{min-height:100vh;min-height:100svh;gap:0;padding-bottom:clamp(1rem,3vh,2rem)}
+    .hero-stage{position:absolute;inset:0;height:auto;margin-top:0}
+    .wordmark-wrap{left:2%;right:2%;top:6vw;height:47vw}
+    .portrait-wrap{left:50%;top:auto;bottom:31%;height:auto;width:min(88%,52vh);transform:translateX(-50%)}
+    .portrait-img{width:100%;height:auto}
+    .hero-bottom{padding-top:0;margin-top:auto;flex-direction:column;align-items:flex-start;gap:1.75rem}
     .hero-aside{width:100%;flex-direction:row;justify-content:space-between;align-items:center}
   }
   @media (max-width:560px){
@@ -1110,7 +1135,7 @@
        class so the hero sits in its finished, fully visible state. */
     setTimeout(function () {
       document.documentElement.classList.remove('motion');
-    }, 2600);
+    }, 3200);
 
     /* Her parallax: the wordmark drifts at .25 of the scroll and the portrait at
        .1, desktop only. Pure decoration, skipped for reduced motion and on
@@ -1164,7 +1189,7 @@
       var TEXT_OPACITY = 0.18, FOCUS = 0.32, DAMPING = 0.045, VISCOSITY = 0.4;
       var SENSITIVITY = 2.2, SLOPE_GAIN = 1.0, REFRACTION = 4.0, SCRAMBLE = 1.0;
       var SCRAMBLE_MS = 90, DITHER = 0.5, VIGNETTE = 0.6;
-      var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.3, DRAG_RADIUS = 16;
+      var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.85, DRAG_RADIUS = 30;
 
       var FONT_PX = 16, LINE_H = 1.2;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
