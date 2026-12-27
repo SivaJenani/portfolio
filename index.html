@@ -717,7 +717,10 @@
        keeps its desktop proportion to the width instead of the height. */
     .hero{min-height:100vh;min-height:100svh;gap:0;padding-bottom:clamp(1rem,3vh,2rem)}
     .hero-stage{position:absolute;inset:0;height:auto;margin-top:0}
-    .wordmark-wrap{left:2%;right:2%;top:12vw;height:47vw}
+    /* The phone push would carry the wordmark a few pixels past the right
+       edge at its 2% inset, so the wrap starts 3.5% narrower on each side:
+       still centred at rest, and fully inside once it has pushed right. */
+    .wordmark-wrap{left:5.5%;right:5.5%;top:12vw;height:47vw}
     .portrait-wrap{left:50%;top:auto;bottom:31%;height:auto;width:min(88%,52vh);transform:translateX(-50%)}
     .portrait-img{width:100%;height:auto}
     /* On the phone the portrait is sized by width, so its own height is
