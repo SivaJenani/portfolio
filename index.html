@@ -25,6 +25,10 @@
   *,*::before,*::after{box-sizing:border-box}
 
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .ticker-track{animation:none}
+  }
   body{
     margin:0;
     background:var(--ink);
@@ -131,7 +135,7 @@
     z-index:2;
     bottom:0;
     left:50%;
-    transform:translateX(-46%);
+    transform:translateX(-46%) translateY(var(--py,0px));
     height:88%;
     width:auto;
     max-width:none;
@@ -339,6 +343,8 @@
     transition:transform .4s cubic-bezier(.2,.7,.2,1);
   }
   .project:hover{background:rgba(244,241,236,.03)}
+  .project h3{transition:color .3s ease}
+  .project:hover h3{color:var(--red)}
   .project:hover::before{transform:scaleY(1)}
   .project .num{
     font-size:12px;
@@ -633,15 +639,14 @@
     .project .desc{max-width:none}
     .process{grid-template-columns:repeat(2,minmax(0,1fr))}
     .step .n{margin-bottom:26px}
-    .hero-inner{height:auto;padding:14px 0 30px}
-    .hero-mark{top:38px;width:152vw;max-width:none}
-    .hero-portrait{position:relative;left:auto;bottom:auto;transform:none;height:auto;width:min(74%,330px);margin:44px auto 0}
+    .hero-inner{height:auto;padding:0 0 28px}
+    .hero-mark{top:0;width:100%;max-width:100%}
+    .hero-portrait{position:relative;left:auto;bottom:auto;transform:translateY(var(--py,0px));height:auto;width:min(72%,300px);margin:14px auto 0}
     .hero-left{position:static;max-width:none;padding:26px var(--pad) 0}
     .hero-links{position:static;justify-content:flex-start;padding:20px var(--pad) 0}
     .hero-down{display:none}
   }
   @media (max-width:560px){
-    .hero-mark{width:168vw;top:30px}
     .hero-left h1{font-size:2rem}
     .strip{gap:6px 18px}
     .strip .micro{font-size:10px;letter-spacing:.14em}
@@ -1055,6 +1060,28 @@
           + '?subject=' + encodeURIComponent(subject)
           + '&body=' + encodeURIComponent(body);
       });
+    }
+
+    /* Light parallax on the portrait: it drifts a few pixels against the scroll
+       while the hero is on screen. Pure decoration, skipped for reduced motion,
+       and the page never depends on it. */
+    var portrait = document.querySelector('.hero-portrait');
+    var hero = document.querySelector('.hero');
+    if (!reduce && portrait && hero) {
+      var ticking = false;
+      var drift = function () {
+        ticking = false;
+        var rect = hero.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        var shift = Math.max(-26, Math.min(26, rect.top * 0.08));
+        portrait.style.setProperty('--py', shift.toFixed(1) + 'px');
+      };
+      window.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(drift);
+      }, { passive: true });
+      drift();
     }
 
     /* Custom cursor: a small red dot on the pointer and a thin ring that trails
