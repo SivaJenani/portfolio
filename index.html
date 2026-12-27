@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siva Jenani S — Full-stack developer</title>
+<meta name="description" content="Siva Jenani S — computer science student and full-stack developer. React, Next.js, FastAPI, PostgreSQL. Open to fresher roles, internships and freelance work.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23e5172a'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%230a0a0b'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>document.documentElement.className+=" js";</script>
+<style>
+  :root{
+    --ink:#0a0a0b;
+    --panel:#121214;
+    --paper:#f4f1ec;
+    --muted:#9d9891;
+    --red:#e5172a;
+    --line:rgba(244,241,236,.14);
+    --pad:clamp(18px,4vw,56px);
+    --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--display);
+    font-size:16px;
+    line-height:1.5;
+    overflow-x:clip;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--red);color:var(--ink)}
+
+  .wrap{width:100%;max-width:1240px;margin-inline:auto;padding-inline:var(--pad)}
+
+  /* ---------- small type ---------- */
+  .micro{
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .micro--ink{color:rgba(10,10,11,.62)}
+  .rule-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:16px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(10,10,11,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding-block:16px;
+  }
+  .wordmark{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .wordmark span{color:var(--red)}
+  .nav{display:flex;gap:28px}
+  .nav a{
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding-bottom:2px;
+    border-bottom:1px solid transparent;
+    transition:color .2s,border-color .2s;
+  }
+  .nav a:hover,.nav a:focus-visible{color:var(--paper);border-bottom-color:var(--red)}
+  .topbar .year{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- hero ---------- */
+  .hero{padding-top:clamp(22px,4vw,40px)}
+  .hero-stage{
+    position:relative;
+    display:flex;
+    align-items:flex-end;
+    min-height:clamp(190px,24vw,340px);
+    margin-top:clamp(20px,3.4vw,40px);
+  }
+  .portrait{
+    position:absolute;
+    right:0;
+    top:0;
+    bottom:0;
+    width:clamp(140px,22vw,300px);
+    background:var(--paper);
+    display:grid;
+    place-items:start center;
+    padding-top:clamp(16px,2.6vw,36px);
+  }
+  .portrait .disc{
+    width:min(72%,190px);
+    aspect-ratio:1;
+    border-radius:50%;
+    background:var(--red);
+    display:grid;
+    place-items:center;
+  }
+  .portrait .mono{
+    font-size:clamp(26px,4vw,50px);
+    font-weight:900;
+    letter-spacing:-.04em;
+    color:var(--paper);
+  }
+  .hero-word{
+    position:relative;
+    z-index:2;
+    margin:0;
+    font-family:var(--display);
+    font-weight:900;
+    font-size:clamp(2.1rem,14.6vw,11.6rem);
+    line-height:.8;
+    letter-spacing:-.05em;
+    text-transform:uppercase;
+    color:var(--red);
+    white-space:nowrap;
+  }
+
+  .hero-name{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:10px 22px;
+    margin-top:clamp(20px,3vw,34px);
+    padding-top:clamp(16px,2.4vw,24px);
+    border-top:1px solid var(--line);
+  }
+  .hero-name h2{
+    margin:0;
+    font-size:clamp(1.25rem,2.9vw,2.1rem);
+    font-weight:800;
+    letter-spacing:-.01em;
+    text-transform:uppercase;
+  }
+  .hero-name p{margin:0}
+
+  .hero-cols{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    gap:clamp(20px,4vw,64px);
+    margin-top:clamp(22px,3.4vw,40px);
+  }
+  .lead{
+    margin:0;
+    font-size:clamp(.95rem,1.35vw,1.12rem);
+    line-height:1.55;
+    color:#cfcac2;
+    max-width:52ch;
+  }
+  .avail{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .avail li{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:12px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--paper);
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .avail li::before{
+    content:"";
+    width:6px;height:6px;
+    background:var(--red);
+    flex:none;
+  }
+  .avail li:last-child{border-bottom:0;padding-bottom:0}
+
+  .strip{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 28px;
+    margin-top:clamp(26px,4vw,48px);
+    padding-block:18px;
+    border-top:1px solid var(--line);
+  }
+  .strip a{border-bottom:1px solid transparent;transition:border-color .2s,color .2s}
+  .strip a:hover,.strip a:focus-visible{color:var(--paper);border-bottom-color:var(--red)}
+
+  /* ---------- sections ---------- */
+  section{padding-block:clamp(56px,9vw,120px)}
+  section[id]{scroll-margin-top:72px}
+  a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  section + section{border-top:1px solid var(--line)}
+
+  .display{
+    margin:0;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:-.035em;
+    line-height:.86;
+    font-size:clamp(2.1rem,8.4vw,6.4rem);
+  }
+  .display .red{color:var(--red)}
+  .display .ln{display:block}
+
+  .about-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    gap:clamp(28px,5vw,80px);
+    align-items:start;
+    margin-top:clamp(26px,4vw,48px);
+  }
+  .about-copy p{
+    margin:0 0 1.1em;
+    font-size:clamp(.95rem,1.3vw,1.06rem);
+    line-height:1.62;
+    color:#cfcac2;
+    max-width:56ch;
+  }
+  .about-copy p:last-child{margin-bottom:0}
+
+  .services{list-style:none;margin:0;padding:0;display:grid;gap:0}
+  .services li{
+    display:grid;
+    grid-template-columns:44px 1fr;
+    gap:14px;
+    padding-block:18px;
+    border-top:1px solid var(--line);
+  }
+  .services li:last-child{border-bottom:1px solid var(--line)}
+  .services .idx{
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--red);
+    padding-top:4px;
+  }
+  .services h3{
+    margin:0 0 4px;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+  .services p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+
+  /* ---------- work ---------- */
+  .work-head{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:18px;
+    margin-top:clamp(24px,4vw,44px);
+  }
+  .projects{margin-top:clamp(28px,4.5vw,56px);border-top:1px solid var(--line)}
+  .project{
+    display:grid;
+    grid-template-columns:64px minmax(0,1fr) minmax(0,.62fr);
+    gap:clamp(14px,3vw,40px);
+    padding-block:clamp(24px,3.6vw,40px);
+    border-bottom:1px solid var(--line);
+    transition:background-color .25s;
+  }
+  .project:hover{background:rgba(244,241,236,.025)}
+  .project .num{
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.12em;
+    color:var(--red);
+    padding-top:6px;
+  }
+  .project h3{
+    margin:0 0 10px;
+    font-size:clamp(1.45rem,3.4vw,2.4rem);
+    font-weight:900;
+    letter-spacing:-.025em;
+    line-height:1;
+    text-transform:uppercase;
+  }
+  .project .desc{margin:0;font-size:14.5px;line-height:1.58;color:#c6c1b9;max-width:46ch}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .chip{
+    font-size:10.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    border:1px solid var(--line);
+    padding:5px 9px;
+  }
+  .links{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:4px}
+  .link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding-bottom:4px;
+    transition:border-color .2s,color .2s;
+  }
+  .link:hover,.link:focus-visible{border-bottom-color:var(--red);color:var(--red)}
+  .link svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
+
+  /* ---------- education ---------- */
+  .edu-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(28px,5vw,80px);
+    margin-top:clamp(28px,4.5vw,52px);
+  }
+  .edu-entry{padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .edu-entry h3{
+    margin:0 0 6px;
+    font-size:clamp(1.05rem,1.9vw,1.35rem);
+    font-weight:800;
+    letter-spacing:-.01em;
+  }
+  .edu-entry .sub{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+  .edu-entry p:last-child{margin:0;font-size:13.5px;color:#c6c1b9;line-height:1.55}
+
+  .skills{display:grid;gap:0}
+  .skill{
+    display:grid;
+    grid-template-columns:110px minmax(0,1fr);
+    gap:12px;
+    padding-block:14px;
+    border-top:1px solid var(--line);
+    align-items:baseline;
+  }
+  .skill:last-child{border-bottom:1px solid var(--line)}
+  .skill dt{
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--red);
+  }
+  .skill dd{margin:0;font-size:13.5px;line-height:1.6;color:#d6d1c9}
+
+  /* ---------- contact ---------- */
+  .contact{background:var(--red);color:var(--ink);border-top:0}
+  .contact .rule-row{border-bottom-color:rgba(10,10,11,.28)}
+  .contact .micro{color:rgba(10,10,11,.66)}
+  .contact-inner{
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    gap:clamp(28px,5vw,72px);
+    align-items:end;
+    margin-top:clamp(26px,4vw,48px);
+  }
+  .contact h2{
+    margin:0;
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:-.045em;
+    line-height:.82;
+    font-size:clamp(2.3rem,10vw,7rem);
+  }
+  .contact-copy p{
+    margin:0 0 22px;
+    font-size:clamp(.95rem,1.3vw,1.06rem);
+    line-height:1.55;
+    color:rgba(10,10,11,.8);
+    max-width:38ch;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    background:var(--ink);
+    color:var(--paper);
+    padding:15px 22px;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    transition:transform .2s;
+  }
+  .btn:hover,.btn:focus-visible{transform:translateY(-2px)}
+  .btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+  .contact-links{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 26px;
+    margin-top:26px;
+    padding-top:18px;
+    border-top:1px solid rgba(10,10,11,.28);
+  }
+  .contact-links a{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-weight:600;
+    border-bottom:1px solid rgba(10,10,11,.3);
+    padding-bottom:3px;
+  }
+  .contact-links a:hover,.contact-links a:focus-visible{border-bottom-color:var(--ink)}
+
+  /* ---------- footer ---------- */
+  footer{padding-block:26px}
+  .foot{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 30px;
+    justify-content:space-between;
+  }
+
+  /* ---------- reveal ---------- */
+  .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    .js .reveal{opacity:1;transform:none;transition:none}
+    *{scroll-behavior:auto !important}
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .nav{display:none}
+    .hero-cols,.about-grid,.edu-grid,.contact-inner{grid-template-columns:minmax(0,1fr)}
+    .project{grid-template-columns:44px minmax(0,1fr);row-gap:16px}
+    .project .links{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:18px;padding-top:0}
+    .project .desc{max-width:none}
+    .contact-inner{align-items:start}
+    .portrait{width:clamp(120px,34vw,190px);padding-bottom:30%}
+  }
+  @media (max-width:520px){
+    .hero-stage{min-height:unset;margin-top:26px}
+    .portrait{display:none}
+    .hero-word{font-size:15.4vw}
+    .strip{gap:6px 18px}
+    .strip .micro{font-size:10px;letter-spacing:.14em}
+    .skill{grid-template-columns:96px minmax(0,1fr)}
+    .foot{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap inner">
+    <a class="wordmark" href="#top">Siva Jenani<span>.</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#education">Education</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <span class="year">Portfolio — 2026</span>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-label="Introduction">
+    <div class="wrap">
+      <div class="rule-row">
+        <span class="micro">Creative portfolio</span>
+        <span class="micro">Tamil Nadu, India</span>
+      </div>
+
+      <div class="hero-stage">
+        <!-- Portrait placeholder: swap this block for a photo when she has one -->
+        <div class="portrait" aria-hidden="true">
+          <div class="disc"><span class="mono">SJ</span></div>
+        </div>
+        <h1 class="hero-word">Portfolio</h1>
+      </div>
+
+      <div class="hero-name">
+        <h2>Siva Jenani S</h2>
+        <p class="micro">Full-stack developer</p>
+      </div>
+
+      <div class="hero-cols">
+        <p class="lead">
+          I study computer science and build web apps end to end — React and Next.js on
+          the front, FastAPI, Node and PostgreSQL behind, with AI where it earns its place.
+          Right now I'm looking for my first developer role.
+        </p>
+        <ul class="avail">
+          <li>Open to fresher roles</li>
+          <li>Internships</li>
+          <li>Freelance work</li>
+        </ul>
+      </div>
+
+      <div class="strip">
+        <a class="micro" href="https://github.com/SivaJenani" target="_blank" rel="noopener">github.com/SivaJenani</a>
+        <a class="micro" href="mailto:sivajenanis@gmail.com">sivajenanis@gmail.com</a>
+        <span class="micro">Computer Science &amp; Engineering</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="rule-row">
+        <span class="micro">About</span>
+        <span class="micro">01</span>
+      </div>
+
+      <h2 class="display reveal" id="about-title">
+        <span class="ln">Hello, I'm</span>
+        <span class="ln red">Siva Jenani</span>
+      </h2>
+
+      <div class="about-grid">
+        <div class="about-copy reveal">
+          <p>
+            I'm a Computer Science and Engineering student at University College of
+            Engineering, Panruti, under Anna University. Most of what I know comes from
+            building things rather than from slides: a mock-test platform that reads
+            scanned question papers, a habit tracker, an AI career-guidance site that
+            started as a hackathon entry.
+          </p>
+          <p>
+            I like the unglamorous half of the work — database schemas, PDF parsing that
+            survives a real scan, free-tier deploys that stay up. Every project below is
+            something I designed, built and shipped on my own.
+          </p>
+        </div>
+
+        <ul class="services reveal">
+          <li>
+            <span class="idx">01</span>
+            <div>
+              <h3>Full-stack apps</h3>
+              <p>React and Next.js front ends wired to FastAPI, Node and PostgreSQL.</p>
+            </div>
+          </li>
+          <li>
+            <span class="idx">02</span>
+            <div>
+              <h3>AI features</h3>
+              <p>Resume analysis, skill-gap scoring and chat assistants on Gemini and Groq.</p>
+            </div>
+          </li>
+          <li>
+            <span class="idx">03</span>
+            <div>
+              <h3>Ship and run</h3>
+              <p>Deploys on Vercel, Render and Neon — from first commit to a live domain.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="rule-row">
+        <span class="micro">Selected work</span>
+        <span class="micro">02</span>
+      </div>
+
+      <div class="work-head">
+        <h2 class="display reveal" id="work-title">
+          <span class="ln">Selected</span>
+          <span class="ln">Projects</span>
+        </h2>
+        <p class="micro">03 projects · built and shipped solo</p>
+      </div>
+
+      <div class="projects">
+
+        <article class="project reveal">
+          <span class="num">01</span>
+          <div>
+            <h3>RankArc</h3>
+            <p class="desc">
+              Turns a scanned question paper into a timed mock test. Reads the PDF,
+              rebuilds damaged option labels and question boundaries, then serves a
+              ready-to-attempt test with scoring.
+            </p>
+            <div class="chips">
+              <span class="chip">FastAPI</span>
+              <span class="chip">React</span>
+              <span class="chip">PostgreSQL</span>
+              <span class="chip">OCR</span>
+            </div>
+          </div>
+          <div class="links">
+            <a class="link" href="https://github.com/SivaJenani/RankArc" target="_blank" rel="noopener">
+              Repository
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <span class="num">02</span>
+          <div>
+            <h3>TrackMate</h3>
+            <p class="desc">
+              A habit and task tracker with a dashboard for streaks, goals and a
+              7 / 30 / 90-day productivity trend, plus a calendar, an email-style inbox
+              and a light and dark theme.
+            </p>
+            <div class="chips">
+              <span class="chip">Next.js</span>
+              <span class="chip">TypeScript</span>
+              <span class="chip">Supabase</span>
+            </div>
+          </div>
+          <div class="links">
+            <a class="link" href="https://trackmate-app-two.vercel.app" target="_blank" rel="noopener">
+              Live site
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+            <a class="link" href="https://github.com/SivaJenani/TrackMate" target="_blank" rel="noopener">
+              Repository
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="project reveal">
+          <span class="num">03</span>
+          <div>
+            <h3>NextStep AI</h3>
+            <p class="desc">
+              Career guidance for students: skill-gap analysis against real job data,
+              a step-by-step roadmap with progress tracking, resume review and
+              mock-interview practice. Built as a hackathon project and live on its own
+              domain.
+            </p>
+            <div class="chips">
+              <span class="chip">React</span>
+              <span class="chip">FastAPI</span>
+              <span class="chip">PostgreSQL</span>
+              <span class="chip">Gemini</span>
+            </div>
+          </div>
+          <div class="links">
+            <a class="link" href="https://www.nextsteppro.in" target="_blank" rel="noopener">
+              Live site
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+            <a class="link" href="https://github.com/SivaJenani/NextStep-AI-Final-" target="_blank" rel="noopener">
+              Repository
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDUCATION + SKILLS ============ -->
+  <section id="education" aria-labelledby="edu-title">
+    <div class="wrap">
+      <div class="rule-row">
+        <span class="micro">Education &amp; skills</span>
+        <span class="micro">03</span>
+      </div>
+
+      <h2 class="display reveal" id="edu-title">
+        <span class="ln">My</span>
+        <span class="ln red">Education</span>
+      </h2>
+
+      <div class="edu-grid">
+        <div class="reveal">
+          <div class="edu-entry">
+            <h3>University College of Engineering, Panruti</h3>
+            <p class="sub">Anna University · B.E. Computer Science and Engineering</p>
+            <p>
+              Coursework in data structures, database systems, operating systems,
+              computer networks and web technologies.
+            </p>
+          </div>
+        </div>
+
+        <dl class="skills reveal">
+          <div class="skill">
+            <dt>Frontend</dt>
+            <dd>React, Next.js, TypeScript, JavaScript, HTML, CSS</dd>
+          </div>
+          <div class="skill">
+            <dt>Backend</dt>
+            <dd>FastAPI, Node.js, Express, PostgreSQL, Supabase, JWT auth</dd>
+          </div>
+          <div class="skill">
+            <dt>AI &amp; data</dt>
+            <dd>Gemini API, Groq API, Ollama, TF-IDF ranking</dd>
+          </div>
+          <div class="skill">
+            <dt>Tools</dt>
+            <dd>Git, GitHub, Vercel, Render, Neon, Figma</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="rule-row">
+        <span class="micro">Contact</span>
+        <span class="micro">04</span>
+      </div>
+
+      <div class="contact-inner">
+        <h2 id="contact-title" class="reveal">
+          <span>Let's</span><br>
+          <span>talk</span>
+        </h2>
+        <div class="contact-copy reveal">
+          <p>
+            Looking for a fresher developer, an intern, or someone to build a small
+            site? Email is the fastest way to reach me.
+          </p>
+          <a class="btn" href="mailto:sivajenanis@gmail.com">
+            Send an email
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+          <div class="contact-links">
+            <a href="https://github.com/SivaJenani" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://linkedin.com/in/siva-jenani-s-aa665b2bb" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="mailto:sivajenanis@gmail.com">sivajenanis@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="micro">Siva Jenani S</span>
+    <span class="micro">Full-stack developer</span>
+    <span class="micro">Tamil Nadu, India</span>
+    <span class="micro">© 2026</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    function showAll() {
+      items.forEach(function (el) { el.classList.add('in'); });
+    }
+    if (!('IntersectionObserver' in window)) { showAll(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+    window.setTimeout(showAll, 1400);
+  })();
+</script>
+
+</body>
+</html>
