@@ -705,6 +705,12 @@
     .wordmark-wrap{left:2%;right:2%;top:12vw;height:47vw}
     .portrait-wrap{left:50%;top:auto;bottom:31%;height:auto;width:min(88%,52vh);transform:translateX(-50%)}
     .portrait-img{width:100%;height:auto}
+    /* On the phone the portrait is sized by width, so its own height is
+       shorter than the distance down to the hero edge and a plain 100%
+       shift leaves its top showing on the first frame. Extra travel keeps
+       it fully outside the hero until its stage starts. */
+    @keyframes portrait-enter-m{from{transform:translateY(calc(100% + 42vh))}to{transform:translateY(0)}}
+    html.motion .pt-enter{animation:portrait-enter-m 1.05s cubic-bezier(.18,.86,.22,1) 1s both}
     .hero-bottom{padding-top:0;margin-top:auto;flex-direction:column;align-items:flex-start;gap:1.75rem}
     .hero-aside{width:100%;flex-direction:row;justify-content:space-between;align-items:center}
   }
@@ -1203,7 +1209,7 @@
       var TEXT_OPACITY = 0.18, FOCUS = 0.32, DAMPING = 0.085, VISCOSITY = 0.5;
       var SENSITIVITY = 2.2, SLOPE_GAIN = 1.0, REFRACTION = 4.0, SCRAMBLE = 1.0;
       var SCRAMBLE_MS = 90, DITHER = 0.5, VIGNETTE = 0.6;
-      var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.45, DRAG_RADIUS = 22;
+      var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.65, DRAG_RADIUS = 24;
 
       var FONT_PX = 16, LINE_H = 1.2;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
