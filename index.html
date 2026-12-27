@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script>document.documentElement.className+=" js";</script>
 <style>
   :root{
     --ink:#0a0a0b;
@@ -428,13 +427,6 @@
     justify-content:space-between;
   }
 
-  /* ---------- reveal ---------- */
-  .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
-  .js .reveal.in{opacity:1;transform:none}
-  @media (prefers-reduced-motion:reduce){
-    .js .reveal{opacity:1;transform:none;transition:none}
-    *{scroll-behavior:auto !important}
-  }
 
   /* ---------- responsive ---------- */
   @media (max-width:860px){
@@ -524,13 +516,13 @@
         <span class="micro">01</span>
       </div>
 
-      <h2 class="display reveal" id="about-title">
+      <h2 class="display" id="about-title">
         <span class="ln">Hello, I'm</span>
         <span class="ln red">Siva Jenani</span>
       </h2>
 
       <div class="about-grid">
-        <div class="about-copy reveal">
+        <div class="about-copy">
           <p>
             I'm a Computer Science and Engineering student at University College of
             Engineering, Panruti, under Anna University. Most of what I know comes from
@@ -545,7 +537,7 @@
           </p>
         </div>
 
-        <ul class="services reveal">
+        <ul class="services">
           <li>
             <span class="idx">01</span>
             <div>
@@ -581,7 +573,7 @@
       </div>
 
       <div class="work-head">
-        <h2 class="display reveal" id="work-title">
+        <h2 class="display" id="work-title">
           <span class="ln">Selected</span>
           <span class="ln">Projects</span>
         </h2>
@@ -590,7 +582,7 @@
 
       <div class="projects">
 
-        <article class="project reveal">
+        <article class="project">
           <span class="num">01</span>
           <div>
             <h3>RankArc</h3>
@@ -614,7 +606,7 @@
           </div>
         </article>
 
-        <article class="project reveal">
+        <article class="project">
           <span class="num">02</span>
           <div>
             <h3>TrackMate</h3>
@@ -641,7 +633,7 @@
           </div>
         </article>
 
-        <article class="project reveal">
+        <article class="project">
           <span class="num">03</span>
           <div>
             <h3>NextStep AI</h3>
@@ -682,13 +674,13 @@
         <span class="micro">03</span>
       </div>
 
-      <h2 class="display reveal" id="edu-title">
+      <h2 class="display" id="edu-title">
         <span class="ln">My</span>
         <span class="ln red">Education</span>
       </h2>
 
       <div class="edu-grid">
-        <div class="reveal">
+        <div>
           <div class="edu-entry">
             <h3>University College of Engineering, Panruti</h3>
             <p class="sub">Anna University · B.E. Computer Science and Engineering</p>
@@ -699,7 +691,7 @@
           </div>
         </div>
 
-        <dl class="skills reveal">
+        <dl class="skills">
           <div class="skill">
             <dt>Frontend</dt>
             <dd>React, Next.js, TypeScript, JavaScript, HTML, CSS</dd>
@@ -730,11 +722,11 @@
       </div>
 
       <div class="contact-inner">
-        <h2 id="contact-title" class="reveal">
+        <h2 id="contact-title">
           <span>Let's</span><br>
           <span>talk</span>
         </h2>
-        <div class="contact-copy reveal">
+        <div class="contact-copy">
           <p>
             Looking for a fresher developer, an intern, or someone to build a small
             site? Email is the fastest way to reach me.
@@ -763,26 +755,6 @@
     <span class="micro">© 2026</span>
   </div>
 </footer>
-
-<script>
-  (function () {
-    var items = document.querySelectorAll('.reveal');
-    function showAll() {
-      items.forEach(function (el) { el.classList.add('in'); });
-    }
-    if (!('IntersectionObserver' in window)) { showAll(); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    items.forEach(function (el) { io.observe(el); });
-    window.setTimeout(showAll, 1400);
-  })();
-</script>
 
 </body>
 </html>
