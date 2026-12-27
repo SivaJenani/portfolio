@@ -162,8 +162,9 @@
   /* Strict sequence, no overlap: each stage starts when the one before it has
      finished. Wordmark .52s, portrait .52 to 1.10, copy from 1.10 with a small
      line stagger, socials from 1.60, chevron last. Whole thing just over 2s. */
-  @keyframes copy-in{from{transform:translateX(-38vw)}to{transform:translateX(0)}}
-  @keyframes social-in{from{transform:translate(-26px,-18px)}to{transform:translate(0,0)}}
+  /* Starts fully outside the hero so nothing shows before its turn. */
+  @keyframes copy-in{from{transform:translateX(calc(-100% - 5vw))}to{transform:translateX(0)}}
+  @keyframes social-in{from{transform:translateX(-40vw)}to{transform:translateX(0)}}
   @keyframes chevron-in{from{transform:translateY(14px)}to{transform:translateY(0)}}
   html.motion .eyebrow{animation:copy-in .85s cubic-bezier(.18,.86,.22,1) 2.05s both}
   html.motion .hero-title{animation:copy-in .85s cubic-bezier(.18,.86,.22,1) 2.11s both}
@@ -251,14 +252,15 @@
     z-index:4;
     display:flex;
     align-items:center;
-    gap:1.15rem;
+    gap:0;
     font-size:clamp(.8rem,.92vw,.92rem);
     font-weight:500;
     color:#f6f2ea;
   }
   .hero-socials a{color:inherit;text-decoration:none;transition:color .25s ease}
   .hero-socials a:hover,.hero-socials a:focus-visible{color:#fff}
-  .hero-socials .sep{width:1px;height:14px;background:#960E1B}
+  /* Equal space either side of the divider, centred on the labels. */
+  .hero-socials .sep{width:1px;height:13px;flex:none;align-self:center;margin:0 .9rem;background:#960E1B}
   .scroll-down{
     width:32px;height:32px;
     display:grid;place-items:center;
@@ -1201,7 +1203,7 @@
       var TEXT_OPACITY = 0.18, FOCUS = 0.32, DAMPING = 0.085, VISCOSITY = 0.5;
       var SENSITIVITY = 2.2, SLOPE_GAIN = 1.0, REFRACTION = 4.0, SCRAMBLE = 1.0;
       var SCRAMBLE_MS = 90, DITHER = 0.5, VIGNETTE = 0.6;
-      var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.85, DRAG_RADIUS = 30;
+      var DROP_STRENGTH = 1.2, DROP_RADIUS = 26, DRAG_STRENGTH = 0.45, DRAG_RADIUS = 22;
 
       var FONT_PX = 16, LINE_H = 1.2;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1358,8 +1360,13 @@
           for (var k = 0; k < scr.length; k++) {
             var hk = Math.abs(u[k]);
             if (hk > 0.03) {
-              var q = hk * SENSITIVITY + (Math.random() - 0.5) * DITHER * 0.9;
-              var ri = Math.round(4 + q * 12 + Math.random() * 2);
+              /* Intensity runs the whole ramp: nothing at the faint edge of the
+                 wave, the heaviest glyph only at a true crest. Dither softens
+                 the boundary so the patch never reads as a rectangle. */
+              var t = (hk - 0.03) / 0.34;
+              if (t > 1) t = 1;
+              var q = t + (Math.random() - 0.5) * DITHER * 0.42;
+              var ri = Math.round(q * (RAMP.length - 1));
               scr[k] = ri < 0 ? 0 : (ri > RAMP.length - 1 ? RAMP.length - 1 : ri);
             }
           }
@@ -1378,7 +1385,7 @@
             if (a > 0.95) a = 0.95;
             a *= vignetteAt(x, y);
             if (a < 0.015) continue;
-            var disturbed = Math.abs(h) > 0.045 || Math.abs(slope) > 0.09;
+            var disturbed = Math.abs(h) > 0.05 || Math.abs(slope) > 0.1;
             var gi, ch2;
             if (disturbed && SCRAMBLE > 0) {
               gi = 2;
@@ -1393,7 +1400,6 @@
                the layer above the wordmark, so the ripple shows over the
                letters as well as in the dark gaps, while the portrait and the
                copy stay clean above it. */
-            ctx.clearRect(x * cw, y * chh, cw + 0.5, chh + 0.5);
             if (ctxTop) {
               ctxTop.globalAlpha = a;
               ctxTop.drawImage(sprite(ch2, ci), x * cw, y * chh, cw, chh);
