@@ -20,7 +20,7 @@ type, hairline rules, small caps labels, flat colour (no gradients).
 3. Ticker — a marquee of skills and status
 4. About — who she is, plus three "what I do" rows
 5. Work process — discover / design / build / ship
-6. Education and skills — UCE Panruti, then a four-card skills grid
+6. Skills — a four-card grid
 7. Contact — a mailto form plus GitHub, LinkedIn and email
 
 ## How the motion works
@@ -50,6 +50,6 @@ when the visitor prefers reduced motion. The native cursor stays the fallback.
 
 ## Content rules
 
-Everything on the page is real: her name, college, course, three projects with their
+Everything on the page is real: her name, course, three projects with their
 repos, live links for TrackMate and NextStep AI, GitHub and LinkedIn. No invented
 metrics, client counts or testimonials.
