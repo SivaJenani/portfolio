@@ -1295,7 +1295,7 @@
 
       function glyphAt(x, y, slope) {
         var off = Math.round(slope * REFRACTION);
-        var p = (x + off) + y * 5;
+        var p = (x + off);
         p = p % PASSAGE.length;
         if (p < 0) p += PASSAGE.length;
         return PASSAGE.charAt(p);
@@ -1339,6 +1339,8 @@
         chh = Math.round(FONT_PX * LINE_H);
         cols = Math.ceil(W / cw) + 2;
         rows = Math.ceil(H / chh) + 2;
+        /* Rows start at the same column so the passage reads in straight
+           horizontal lines instead of stepping sideways into diagonals. */
         u = new Float32Array(cols * rows);
         uPrev = new Float32Array(cols * rows);
         uNext = new Float32Array(cols * rows);
