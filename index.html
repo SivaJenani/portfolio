@@ -174,7 +174,7 @@
   .pt-enter{
     height:100%;
     display:flex;
-    align-items:flex-end;
+    align-items:center;
   }
   html.motion .wm-enter{animation:wordmark-enter .8s cubic-bezier(.18,.86,.22,1) both}
   /* Stage two: once the wordmark and the portrait have landed and lined up at
@@ -207,6 +207,8 @@
     height:100%;
     width:auto;
     max-width:none;
+    /* Never wider than the file's own 900px: 900 x (1068/900) = 1068 tall. */
+    max-height:1068px;
     display:block;
     transform:translateY(var(--py,0px));
     pointer-events:none;
