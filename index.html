@@ -338,13 +338,10 @@
     color:var(--red);
     margin-inline:16px;
   }
-  /* Per-character wave: a small lift and tilt from a sine along the strip.
-     Transform only, so the band height and the layout never move. */
-  .ticker-group .ch{
-    display:inline-block;
-    transform:translateY(calc(sin(var(--wave,0rad) + var(--i,0) * 0.42) * 2.4px))
-              rotate(calc(cos(var(--wave,0rad) + var(--i,0) * 0.42) * 1.6deg));
-  }
+  /* Per-character wave: the lift and tilt are written per character by the
+     ticker script, for the characters on screen only. Transform only, so the
+     band height and the layout never move. */
+  .ticker-group .ch{display:inline-block}
   @keyframes marquee{
     from{transform:translateX(0)}
     to{transform:translateX(-50%)}
@@ -1570,20 +1567,21 @@
       })();
     }
 
-    /* Ticker wave: one requestAnimationFrame writes a single --wave phase on the
-       track, and every character works out its own lift and tilt in CSS from that
-       phase plus its index. The phase follows the marquee's own transform, so the
-       wave travels with the scroll. Characters are only split when the browser
-       can do sin()/cos() and motion is welcome; otherwise the strip stays the
-       plain marquee it is today. */
+    /* Ticker wave: a small lift and tilt per character, driven from one
+       requestAnimationFrame. Each character keeps its static x; every frame the
+       marquee's own translate is added and only the characters inside the
+       viewport get a transform, so the work stays around one screen of glyphs.
+       The wave's phase comes from that same x, so it travels with the scroll.
+       Skipped entirely for reduced motion, and the strip is a plain marquee
+       without it. */
     (function () {
       var track = document.querySelector('.ticker-track');
       if (!track) return;
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var trig = window.CSS && CSS.supports && CSS.supports('transform', 'translateY(calc(sin(1rad) * 1px))');
-      if (reduce || !trig) return;
+      if (reduce) return;
       var groups = [].slice.call(track.querySelectorAll('.ticker-group'));
       if (!groups.length) return;
+
       groups.forEach(function (g) {
         var walker = document.createTreeWalker(g, NodeFilter.SHOW_TEXT, null);
         var nodes = [];
@@ -1602,13 +1600,14 @@
           }
           node.parentNode.replaceChild(frag, node);
         });
-        var n = 0;
-        [].forEach.call(g.querySelectorAll('.ch, i'), function (el) {
-          el.style.setProperty('--i', String(Math.round(n * 10) / 10));
-          n += 1;
-        });
       });
-      var last = '';
+
+      var chars = [].slice.call(track.querySelectorAll('.ch')).map(function (el) {
+        return { el: el, x: el.offsetLeft, on: false };
+      });
+
+      var AMP = 2.4, TILT = 1.6, K = 0.047, MARGIN = 160;
+
       function frame() {
         var m = window.getComputedStyle(track).transform;
         var x = 0;
@@ -1616,8 +1615,19 @@
           var mm = m.match(/matrix\(([^)]+)\)/);
           if (mm) { var p = mm[1].split(','); x = parseFloat(p[4]) || 0; }
         }
-        var wave = (x * 0.047).toFixed(3) + 'rad';
-        if (wave !== last) { track.style.setProperty('--wave', wave); last = wave; }
+        var vw = window.innerWidth;
+        for (var i = 0; i < chars.length; i++) {
+          var c = chars[i];
+          var sx = c.x + x;
+          if (sx > -MARGIN && sx < vw + MARGIN) {
+            var ph = sx * K;
+            c.el.style.transform = 'translateY(' + (Math.sin(ph) * AMP).toFixed(2) + 'px) rotate(' + (Math.cos(ph) * TILT).toFixed(2) + 'deg)';
+            c.on = true;
+          } else if (c.on) {
+            c.el.style.transform = '';
+            c.on = false;
+          }
+        }
         window.requestAnimationFrame(frame);
       }
       window.requestAnimationFrame(frame);
