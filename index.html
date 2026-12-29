@@ -338,6 +338,13 @@
     color:var(--red);
     margin-inline:16px;
   }
+  /* Per-character wave: a small lift and tilt from a sine along the strip.
+     Transform only, so the band height and the layout never move. */
+  .ticker-group .ch{
+    display:inline-block;
+    transform:translateY(calc(sin(var(--wave,0rad) + var(--i,0) * 0.42) * 2.4px))
+              rotate(calc(cos(var(--wave,0rad) + var(--i,0) * 0.42) * 1.6deg));
+  }
   @keyframes marquee{
     from{transform:translateX(0)}
     to{transform:translateX(-50%)}
@@ -1284,7 +1291,9 @@
         var ny = rows > 1 ? (y / (rows - 1)) * 2 - 1 : 0;
         var edge = 1 - Math.max(Math.abs(nx), Math.abs(ny));
         var t = Math.min(1, edge / VIGNETTE);
-        return t * t * (3 - 2 * t);
+        /* Corners stay at 42% of the centre instead of fading to nothing, so the
+           texture reads across the whole hero. The centre is unchanged. */
+        return 0.42 + 0.58 * (t * t * (3 - 2 * t));
       }
 
       function glyphAt(x, y, slope) {
@@ -1560,6 +1569,59 @@
         window.requestAnimationFrame(frame);
       })();
     }
+
+    /* Ticker wave: one requestAnimationFrame writes a single --wave phase on the
+       track, and every character works out its own lift and tilt in CSS from that
+       phase plus its index. The phase follows the marquee's own transform, so the
+       wave travels with the scroll. Characters are only split when the browser
+       can do sin()/cos() and motion is welcome; otherwise the strip stays the
+       plain marquee it is today. */
+    (function () {
+      var track = document.querySelector('.ticker-track');
+      if (!track) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var trig = window.CSS && CSS.supports && CSS.supports('transform', 'translateY(calc(sin(1rad) * 1px))');
+      if (reduce || !trig) return;
+      var groups = [].slice.call(track.querySelectorAll('.ticker-group'));
+      if (!groups.length) return;
+      groups.forEach(function (g) {
+        var walker = document.createTreeWalker(g, NodeFilter.SHOW_TEXT, null);
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          var text = node.nodeValue;
+          if (!text || !/\S/.test(text)) return;
+          var frag = document.createDocumentFragment();
+          for (var i = 0; i < text.length; i++) {
+            var c = text.charAt(i);
+            if (c === ' ') { frag.appendChild(document.createTextNode(' ')); continue; }
+            var s = document.createElement('span');
+            s.className = 'ch';
+            s.textContent = c;
+            frag.appendChild(s);
+          }
+          node.parentNode.replaceChild(frag, node);
+        });
+        var n = 0;
+        [].forEach.call(g.querySelectorAll('.ch, i'), function (el) {
+          el.style.setProperty('--i', String(Math.round(n * 10) / 10));
+          n += 1;
+        });
+      });
+      var last = '';
+      function frame() {
+        var m = window.getComputedStyle(track).transform;
+        var x = 0;
+        if (m && m !== 'none') {
+          var mm = m.match(/matrix\(([^)]+)\)/);
+          if (mm) { var p = mm[1].split(','); x = parseFloat(p[4]) || 0; }
+        }
+        var wave = (x * 0.047).toFixed(3) + 'rad';
+        if (wave !== last) { track.style.setProperty('--wave', wave); last = wave; }
+        window.requestAnimationFrame(frame);
+      }
+      window.requestAnimationFrame(frame);
+    })();
   })();
 </script>
 
