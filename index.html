@@ -1257,7 +1257,7 @@
       var FONT_PX = 16, LINE_H = 1.2;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var W = 0, H = 0, cols = 0, rows = 0, cw = 10, chh = 19;
-      var u, uPrev, uNext, scr;
+      var u, uPrev, uNext, scr, rowPhase;
       var base = null;
       var sprites = {};
       var ptr = { x: -9999, y: -9999, inside: false };
@@ -1295,7 +1295,7 @@
 
       function glyphAt(x, y, slope) {
         var off = Math.round(slope * REFRACTION);
-        var p = (x + off);
+        var p = (x + off) + (rowPhase ? rowPhase[y] : 0);
         p = p % PASSAGE.length;
         if (p < 0) p += PASSAGE.length;
         return PASSAGE.charAt(p);
@@ -1339,8 +1339,18 @@
         chh = Math.round(FONT_PX * LINE_H);
         cols = Math.ceil(W / cw) + 2;
         rows = Math.ceil(H / chh) + 2;
-        /* Rows start at the same column so the passage reads in straight
-           horizontal lines instead of stepping sideways into diagonals. */
+        /* Rows stay level, but each row starts at its own seeded random offset,
+           so the passage never steps into diagonal bands and never lines up in
+           columns. The seed is fixed, so the arrangement is the same on every load. */
+        rowPhase = new Int32Array(rows);
+        for (var rp = 0; rp < rows; rp++) {
+          var hx = (rp + 1) | 0;
+          hx = Math.imul(hx ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+          hx = (hx ^ (hx >>> 13)) >>> 0;
+          hx = Math.imul(hx, 0xc2b2ae35) >>> 0;
+          hx = (hx ^ (hx >>> 16)) >>> 0;
+          rowPhase[rp] = hx % 97;
+        }
         u = new Float32Array(cols * rows);
         uPrev = new Float32Array(cols * rows);
         uNext = new Float32Array(cols * rows);
