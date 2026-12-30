@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script data-goatcounter="https://sivajenani.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("motion")}</script>
+<script>(function(){var d=document.documentElement;var m=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;var r=!!(m&&m.matches);d.classList.add(r?"reduce":"motion");if(m&&m.addEventListener){m.addEventListener("change",function(e){d.classList.toggle("reduce",e.matches);d.classList.toggle("motion",!e.matches);});}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Siva Jenani S | Full-stack &amp; app developer</title>
@@ -45,6 +45,7 @@
   ::-webkit-scrollbar-thumb:hover{background:var(--red)}
   ::-webkit-scrollbar-button{display:none;width:0;height:0}
   ::-webkit-scrollbar-corner{background:var(--ink)}
+  @keyframes soft-in{from{opacity:0}to{opacity:1}}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .ticker-track{animation:none}
@@ -54,7 +55,22 @@
     .wordmark-wrap{transform:translateX(6.5vw)}
     .portrait-wrap{left:calc(54% + 6.5vw)}
     .wordmark-svg,.portrait-img{transform:none}
+    /* Not nothing: a short fade with no movement, so a visitor who asked for
+       reduced motion still sees the page arrive. */
+    .hero .eyebrow,.hero .hero-title,.hero .hero-sub,.hero .btn-hero,
+    .hero .hero-socials a,.hero .scroll-down,.wm-enter,.pt-enter,
+    .ticker,.hero-field{animation:soft-in .7s ease both}
   }
+  /* The same cues keyed on the class, so the state does not depend on the
+     media query alone (a setting changed while the page is open). */
+  html.reduce .ticker-track{animation:none}
+  html.reduce .wordmark-wrap{transform:translateX(6.5vw)}
+  html.reduce .portrait-wrap{left:calc(54% + 6.5vw)}
+  html.reduce .wordmark-svg,html.reduce .portrait-img{transform:none}
+  html.reduce .hero .eyebrow,html.reduce .hero .hero-title,html.reduce .hero .hero-sub,
+  html.reduce .hero .btn-hero,html.reduce .hero .hero-socials a,html.reduce .hero .scroll-down,
+  html.reduce .wm-enter,html.reduce .pt-enter,html.reduce .ticker,html.reduce .hero-field{
+    animation:soft-in .7s ease both}
   body{
     margin:0;
     background:var(--ink);
@@ -128,6 +144,28 @@
     pointer-events:none;
   }
   .hero-field-top{z-index:2}
+  /* Fallback surface: plain CSS text wall, used only when the browser cannot
+     give us a 2D canvas or animation frames (hardware acceleration off with a
+     blocklisted driver, a very old build). Same passage, same colour, drifting
+     up on a CSS animation, so the hero is never a dead image. */
+  .hero-field-css{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    display:none;
+    pointer-events:none;
+    font:400 16px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--red);
+    opacity:.15;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.25),#000 16%,#000 84%,rgba(0,0,0,.25));
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,.25),#000 16%,#000 84%,rgba(0,0,0,.25));
+  }
+  html.no-canvas .hero-field-css{display:block}
+  .hero-field-css .wall{will-change:transform;animation:wall-drift 72s linear infinite}
+  .hero-field-css .wall span{display:block;white-space:nowrap;height:19px;line-height:19px}
+  @keyframes wall-drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  html.reduce .hero-field-css .wall{animation:none}
   .wordmark-wrap{
     position:absolute;
     left:15.8%;
@@ -1238,8 +1276,7 @@
        is complete without it: the canvas is decoration and never carries content. */
     (function () {
       var cv = document.getElementById('hero-field');
-      if (!cv || !cv.getContext) return;
-      var ctx = cv.getContext('2d');
+      var ctx = (cv && cv.getContext) ? cv.getContext('2d') : null;
       var cvTop = document.getElementById('hero-field-top');
       var ctxTop = cvTop && cvTop.getContext ? cvTop.getContext('2d') : null;
       var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1263,6 +1300,24 @@
       var ptr = { x: -9999, y: -9999, inside: false };
       var raf = null, last = 0, visible = true, scrTick = 0, ambient = null;
       var mono = '400 ' + FONT_PX + 'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+
+      /* No canvas, or no animation frames: fall back to the CSS wall. */
+      function cssFallback() {
+        var host = document.querySelector('.hero-stage');
+        if (!host) return;
+        var wall = document.createElement('div');
+        wall.className = 'hero-field-css';
+        wall.setAttribute('aria-hidden', 'true');
+        var block = document.createElement('div');
+        block.className = 'wall';
+        var lines = '';
+        for (var i = 0; i < 34; i++) lines += '<span>' + PASSAGE + '</span>';
+        block.innerHTML = lines + lines;
+        wall.appendChild(block);
+        host.insertBefore(wall, host.firstChild);
+        document.documentElement.classList.add('no-canvas');
+      }
+      if (!ctx || !window.requestAnimationFrame) { cssFallback(); return; }
 
       function idx(x, y) { return y * cols + x; }
 
@@ -1477,11 +1532,29 @@
         if (ctxTop) ctxTop.clearRect(0, 0, W, H);
       }
 
+      var slow = 0, lowQuality = false;
       function loop(t) {
         raf = window.requestAnimationFrame(loop);
         if (!visible) return;
-        if (t - last < 33) return;
+        var gap = t - last;
+        if (gap < 33) return;
         last = t;
+        /* A machine drawing this canvas in software (hardware acceleration off,
+           an old laptop) can fall far behind. Halve the pixel work once rather
+           than leave the visitor looking at a still frame. */
+        if (!lowQuality && gap > 80) {
+          if (++slow > 40) {
+            lowQuality = true;
+            dpr = 1;
+            stop();
+            build();
+            render();
+            start();
+            return;
+          }
+        } else if (slow > 0) {
+          slow--;
+        }
         step();
         render();
       }
@@ -1518,12 +1591,13 @@
           drop(x, y, DROP_STRENGTH, DROP_RADIUS);
         }, { passive: true });
 
-        if (!hoverCapable) {
-          ambient = window.setInterval(function () {
-            if (!visible) return;
-            drop(W * (0.15 + Math.random() * 0.7), H * (0.2 + Math.random() * 0.6), DROP_STRENGTH * 0.8, DROP_RADIUS * 1.6);
-          }, 4600);
-        }
+        /* The surface must not depend on the mouse: a visitor who only scrolls,
+           or whose pointer never crosses the hero, gets one gentle drop every
+           few seconds so the field still reads as alive. */
+        ambient = window.setInterval(function () {
+          if (!visible || ptr.inside) return;
+          drop(W * (0.15 + Math.random() * 0.7), H * (0.2 + Math.random() * 0.6), DROP_STRENGTH * 0.8, DROP_RADIUS * 1.6);
+        }, hoverCapable ? 5200 : 2600);
       }
 
       document.addEventListener('visibilitychange', function () {
