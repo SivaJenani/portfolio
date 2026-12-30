@@ -1597,7 +1597,7 @@
         ambient = window.setInterval(function () {
           if (!visible || ptr.inside) return;
           drop(W * (0.15 + Math.random() * 0.7), H * (0.2 + Math.random() * 0.6), DROP_STRENGTH * 0.8, DROP_RADIUS * 1.6);
-        }, hoverCapable ? 5200 : 2600);
+        }, hoverCapable ? 3600 : 2600);
       }
 
       document.addEventListener('visibilitychange', function () {
